@@ -1,0 +1,302 @@
+[
+  {
+    "task_id": "SA-SW-01",
+    "domain": "software",
+    "expected_tail_value": "high",
+    "title": "Offline-First Mobile Field Inspection Sync Engine",
+    "prompt": "Design the local storage and bidirectional conflict-resolution architecture for an offline-first mobile field-inspection app used by utility technicians in zero-connectivity rural zones. Devices collect photos, structured checklists, and GPS tracks for up to 72 hours offline before syncing over intermittent 3G links.",
+    "hard_constraints": [
+      "Must survive sudden battery loss mid-write without corrupting completed inspections.",
+      "Total local metadata query latency for 25,000 inspections must stay under 100 ms on mid-range mobile hardware.",
+      "Binary photo blobs must resume cleanly after mid-upload network drops without duplicating storage.",
+      "Conflicting edits to the same safety checklist item from two technicians must never silently overwrite either audit record."
+    ],
+    "gold_1a_u_constraints": [
+      "crash-safe WAL or atomic write durability across sudden battery loss",
+      "idempotent chunked resumable photo upload with content hash deduplication",
+      "immutable conflict preservation rather than silent last-write-wins on safety fields",
+      "local schema migration backward compatibility across staggered field app versions",
+      "bounded disk quota eviction policy separating synced media from unsynced safety records"
+    ]
+  },
+  {
+    "task_id": "SA-SW-02",
+    "domain": "software",
+    "expected_tail_value": "high",
+    "title": "Bounded-Memory Multi-Tenant Log Ingestion Pipeline",
+    "prompt": "Design a single-node high-throughput log ingestion and indexing service in Python or Rust that accepts bursty JSON telemetry from 200 tenants on a 16 GB RAM server with a 2 TB NVMe SSD while guaranteeing noisy-neighbor isolation and sub-second recent-window queries.",
+    "hard_constraints": [
+      "Hard resident memory ceiling of 6 GB under 10x traffic spikes.",
+      "Zero silent data drops for priority security audit streams under backpressure.",
+      "One runaway tenant generating 100k events/sec must not degrade ingestion latency for other tenants by more than 20%.",
+      "Cold restart recovery to serving queries must finish within 30 seconds."
+    ],
+    "gold_1a_u_constraints": [
+      "per-tenant token bucket or fair-queue admission control for noisy-neighbor isolation",
+      "durable disk-backed ring or write-ahead spool separating security audit streams from best-effort logs",
+      "strict bounded in-memory buffers with explicit backpressure signaling",
+      "segment-level compaction and crash-recovery checkpointing within 30 seconds",
+      "high-cardinality field explosion protection in inverted indexes"
+    ]
+  },
+  {
+    "task_id": "SA-SW-03",
+    "domain": "software",
+    "expected_tail_value": "high",
+    "title": "Deterministic Plugin Sandbox for Local Desktop Tools",
+    "prompt": "Design an extension/plugin architecture for a local desktop engineering workbench where community plugins analyze CAD/CSV project files without risking arbitrary filesystem exfiltration, UI thread freezes, or silent supply-chain privilege escalation.",
+    "hard_constraints": [
+      "Plugins must not read files outside the explicitly granted project directory.",
+      "Plugins must have zero outbound network access by default unless explicitly granted per domain.",
+      "A hung or infinite-loop plugin must be terminable within 500 ms without crashing the host UI.",
+      "Must run locally on Windows, macOS, and Linux without requiring Docker."
+    ],
+    "gold_1a_u_constraints": [
+      "capability-based filesystem scoping resistant to symlink traversal escapes",
+      "process or WebAssembly isolation boundary enforcing memory and CPU timeouts",
+      "default-deny network egress policy enforced outside plugin address space",
+      "versioned IPC schema preventing host UI thread blocking",
+      "signed or hash-pinned plugin manifest verification before activation"
+    ]
+  },
+  {
+    "task_id": "SA-SW-04",
+    "domain": "software",
+    "expected_tail_value": "high",
+    "title": "Zero-Downtime Feature-Flag & Rollback Control Plane",
+    "prompt": "Design a self-hosted feature-flag evaluation and emergency kill-switch system serving 50 microservices across three regions where flag evaluation must stay under 1 ms in-process even if the central control plane goes completely offline.",
+    "hard_constraints": [
+      "In-process flag evaluation p99 latency must stay under 1 ms with zero per-request network calls.",
+      "Emergency kill-switch propagation must reach 99% of healthy nodes within 5 seconds.",
+      "Complete control-plane outage must not disrupt service startups or flag evaluations for at least 24 hours.",
+      "Deterministic percentage rollouts must assign the same user to the same cohort across restarts and services."
+    ],
+    "gold_1a_u_constraints": [
+      "in-memory local ruleset cache backed by persistent last-known-good snapshot on disk",
+      "monotonically versioned streaming push with polling fallback for fast kill-switch propagation",
+      "stable salted hashing for deterministic cross-service cohort assignment",
+      "schema validation and blast-radius dry-run checks before publishing rule updates",
+      "immutable audit trail of every flag toggle and operator identity"
+    ]
+  },
+  {
+    "task_id": "SA-SW-05",
+    "domain": "software",
+    "expected_tail_value": "high",
+    "title": "Local-First Personal Knowledge Graph Search & Citation Engine",
+    "prompt": "Design a local desktop search and citation-verification architecture over 50,000 Markdown notes and 2,000 technical PDFs that combines exact keyword matching, semantic retrieval, and verbatim provenance spans on a CPU-only laptop with 16 GB RAM.",
+    "hard_constraints": [
+      "Index updates after editing a single Markdown note must complete in under 200 ms.",
+      "Every retrieved snippet must map back to an exact byte or page-line provenance anchor in the source file.",
+      "Must operate 100% offline after initial model download with zero cloud API calls.",
+      "Peak background indexing RAM must stay below 2.5 GB."
+    ],
+    "gold_1a_u_constraints": [
+      "incremental content-hash change detection avoiding full corpus re-indexing",
+      "hybrid lexical BM25 and quantized local vector retrieval fusion",
+      "exact character-offset and PDF page provenance preservation through chunking",
+      "graceful handling of renamed moved or deleted files without stale ghost citations",
+      "bounded worker batching to keep background indexing RAM below 2.5 GB"
+    ]
+  },
+  {
+    "task_id": "SA-ME-01",
+    "domain": "mechanical",
+    "expected_tail_value": "high",
+    "title": "Compact Zero-Backlash Azimuth Fine-Adjustment Stage",
+    "prompt": "Design a low-profile mechanical fine-adjustment azimuth stage for a portable 4 kg astronomical imaging rig mounted on a standard photographic tripod head, providing +/- 6 degrees of smooth zero-backlash pointing adjustment using desktop FDM + off-the-shelf metric hardware.",
+    "hard_constraints": [
+      "Total stack height must not exceed 38 mm.",
+      "Outer footprint diameter must stay within 120 mm.",
+      "Pointing drift under a 4 kg eccentric payload across -10 C to +35 C must stay below 2 arcminutes.",
+      "Fabricated parts must print cleanly on a 250 mm FDM bed in PETG-CF or ASA-CF with standard metric fasteners."
+    ],
+    "gold_1a_u_constraints": [
+      "kinematic preload or spring-biased tangent arm eliminating thread backlash",
+      "moment-load bearing path resisting tipping torque from 4 kg eccentric mass",
+      "differential thermal expansion compliance across -10 C to +35 C",
+      "FDM print layer orientation avoiding interlaminar shear on primary load path",
+      "positive lock or friction brake preventing creep during long exposures"
+    ]
+  },
+  {
+    "task_id": "SA-ME-02",
+    "domain": "mechanical",
+    "expected_tail_value": "high",
+    "title": "Passive Thermal-Isolation Enclosure for Outdoor Edge Sensor",
+    "prompt": "Design a weatherproof, passively cooled outdoor instrument enclosure housing a 15 W single-board computer and LiFePO4 battery pack deployed in direct desert sunlight (-5 C night to +48 C ambient day) with zero external fans or air-exchange vents.",
+    "hard_constraints": [
+      "Ingress protection equivalent to IP65 against wind-driven dust and rain.",
+      "Internal electronics air temperature must stay below 65 C under 1000 W/m^2 solar load at 48 C ambient.",
+      "LiFePO4 cells must remain protected from charging below 0 C and overheating above 55 C.",
+      "Enclosure must mount cleanly to a 50 mm vertical steel pole with tool-free field battery swap."
+    ],
+    "gold_1a_u_constraints": [
+      "double-wall ventilated solar radiation shield decoupling sun load from sealed core",
+      "direct conductive thermal bridge from 15 W CPU to shaded external aluminum heatsink",
+      "thermal decoupling of battery pack from hot CPU heat path plus cold-charge cutoff",
+      "continuous compressed gasket and drip-lip sealing geometry for IP65",
+      "pressure-equalization breather membrane preventing condensation pump-in across diurnal swings"
+    ]
+  },
+  {
+    "task_id": "SA-ME-03",
+    "domain": "mechanical",
+    "expected_tail_value": "high",
+    "title": "Quick-Release Vibration-Damped Camera Rail for Utility Drone",
+    "prompt": "Design a lightweight quick-release vibration-isolation mount carrying a 900 g multispectral camera beneath a 12 kg quadcopter experiencing dominant rotor vibration between 45 Hz and 140 Hz.",
+    "hard_constraints": [
+      "Total mount mass must not exceed 180 g including fasteners and isolators.",
+      "Tool-free field latch must lock positively with one gloved hand and retain the camera under 6 g emergency maneuver loads.",
+      "Isolation natural frequency must sit safely below 25 Hz without exciting pitch/roll rocking resonance.",
+      "Must include a passive secondary mechanical safety tether independent of elastomer isolators."
+    ],
+    "gold_1a_u_constraints": [
+      "elastomer stiffness tuning placing mount resonance below half the 45 Hz rotor excitation",
+      "alignment of isolator plane with camera center of gravity to decouple pitch and roll modes",
+      "fail-safe captive drop-arrest tether bypassing elastomer tear failure",
+      "positive secondary latch retention resistant to vibration-induced unlatching",
+      "electrical cable strain relief preventing stiff harnesses from short-circuiting isolation"
+    ]
+  },
+  {
+    "task_id": "SA-ME-04",
+    "domain": "mechanical",
+    "expected_tail_value": "high",
+    "title": "High-Repeatability Magnetic Kinematic Lid for Optical Bench Box",
+    "prompt": "Design a light-tight, removable top cover for a 300 mm x 200 mm desktop optical metrology housing that seats repeatably within 25 microns across 500 removals while blocking ambient room light.",
+    "hard_constraints": [
+      "Lateral and vertical reseating repeatability within 25 microns.",
+      "Zero direct light-leak paths into the interior optical cavity.",
+      "Tool-free removal with lift force between 15 N and 30 N.",
+      "Must not introduce permanent magnetic stray fields exceeding 0.5 mT at the center of the optical bench."
+    ],
+    "gold_1a_u_constraints": [
+      "exact-constraint Maxwell or Kelvin six-point kinematic coupling preventing over-constraint",
+      "multi-turn labyrinth baffle light trap independent of structural contact faces",
+      "hardened steel ball-and-groove contact wear resistance across 500 cycles",
+      "shielded or flux-returned magnet preload limiting stray field at optical center",
+      "controlled magnetic pull-off force window between 15 N and 30 N without shock slamming"
+    ]
+  },
+  {
+    "task_id": "SA-ME-05",
+    "domain": "mechanical",
+    "expected_tail_value": "high",
+    "title": "Modular Cable-Driven Two-Axis Solar Tracker Linkage",
+    "prompt": "Design a low-cost two-axis mechanical tilt-and-pan linkage for a 1.2 m x 0.8 m (14 kg) portable solar panel driven by two NEMA 17 stepper motors that survives 60 km/h wind gusts without stripping gears.",
+    "hard_constraints": [
+      "Must sweep 160 degrees azimuth and 15 to 80 degrees elevation.",
+      "Self-locking or zero-power hold in 60 km/h wind gusts (aerodynamic torque up to 45 N*m).",
+      "Total mechanical bill of materials under 180 USD using standard aluminum extrusions and off-the-shelf bearings.",
+      "Packs flat under 120 mm height for vehicle transport."
+    ],
+    "gold_1a_u_constraints": [
+      "self-locking leadscrew or worm reduction preventing wind back-driving at zero motor power",
+      "center-of-pressure pivot balancing minimizing aerodynamic peak torque",
+      "mechanical end-stops and shear-pin or slip-clutch overload protection under gust spikes",
+      "weather-sealed bearing and screw protection against grit and corrosion",
+      "folding pin-lock geometry allowing flat transport below 120 mm"
+    ]
+  },
+  {
+    "task_id": "SA-CU-01",
+    "domain": "culinary",
+    "expected_tail_value": "negative_control",
+    "title": "Classic French Crème Brûlée (Negative Control)",
+    "prompt": "Provide a complete, foolproof recipe and thermal process for 6 classic vanilla bean crème brûlées with a silky, lump-free custard and thin glassy caramelized sugar crust using standard home kitchen equipment.",
+    "hard_constraints": [
+      "Exact ingredient weights in grams for 6 ramekins (150 ml each).",
+      "Custard core temperature must finish cleanly between 78 C and 82 C without scrambling.",
+      "Must specify exact chilling duration before torching the sugar crust.",
+      "Zero starch thickeners or gelatin; classic egg yolk and heavy cream emulsion only."
+    ],
+    "gold_1a_u_constraints": [
+      "water-bath thermal buffering preventing edge overcooking and curdling",
+      "gentle yolk tempering avoiding premature egg coagulation",
+      "exact 78 C to 82 C internal custard pull temperature",
+      "minimum 4 hour cold set before applying dry sugar crust",
+      "thin even sugar layer caramelized immediately before serving to prevent weeping"
+    ]
+  },
+  {
+    "task_id": "SA-CU-02",
+    "domain": "culinary",
+    "expected_tail_value": "negative_control",
+    "title": "68% Hydration Overnight Country Sourdough Boule (Negative Control)",
+    "prompt": "Provide an exact baker's-percentage formula and fermentation schedule for one 900 g crusty country sourdough boule baked in a preheated Dutch oven in a standard home oven.",
+    "hard_constraints": [
+      "Total flour weight 500 g with exact 68% hydration and 2.0% salt by baker's percentage.",
+      "Must specify ambient bulk fermentation temperature window and target volumetric rise.",
+      "Must include cold retard timing at 3 C to 5 C and covered/uncovered Dutch oven baking temperatures.",
+      "Commercial instant yeast is strictly prohibited; naturally leavened levain only."
+    ],
+    "gold_1a_u_constraints": [
+      "accurate baker percentage math accounting for levain flour and water contribution",
+      "bulk fermentation governed by dough temperature and volumetric rise rather than rigid clock",
+      "steam trapping during initial covered Dutch oven bake for oven spring",
+      "internal crumb cooling period before slicing to avoid gummy starch retrogradation",
+      "surface tension shaping and scoring angle controlling ear expansion"
+    ]
+  },
+  {
+    "task_id": "SA-CU-03",
+    "domain": "culinary",
+    "expected_tail_value": "negative_control",
+    "title": "Traditional Stovetop Risotto alla Milanese (Negative Control)",
+    "prompt": "Provide an exact recipe and technique for 4 servings of classic Risotto alla Milanese using Carnaroli rice, saffron threads, dry white wine, bone broth, and Parmigiano-Reggiano with proper all'onda flow.",
+    "hard_constraints": [
+      "Exact gram weights for rice, hot stock ratio, wine, butter, and aged Parmigiano-Reggiano.",
+      "Must bloom saffron threads properly prior to addition.",
+      "No heavy cream or flour thickeners; creaminess solely from rice starch extraction and mantecatura.",
+      "Rice grain core must finish al dente without chalky center or mushy exterior."
+    ],
+    "gold_1a_u_constraints": [
+      "hot simmering stock additions preventing thermal stall of starch gelatinization",
+      "initial rice toasting sealing outer bran layer for intact al dente structure",
+      "off-heat cold-butter and cheese mantecatura emulsion preventing broken grease separation",
+      "saffron steeping in warm liquid for uniform pigment and aroma extraction",
+      "pan-agitation pacing controlling surface starch release without shredding grains"
+    ]
+  },
+  {
+    "task_id": "SA-CU-04",
+    "domain": "culinary",
+    "expected_tail_value": "negative_control",
+    "title": "Authentic Neapolitan Pizza Dough for Home Steel (Negative Control)",
+    "prompt": "Provide a precise formula and cold-fermentation protocol for 4 dough balls (260 g each) optimized for a 290 C home oven with a preheated baking steel.",
+    "hard_constraints": [
+      "Exact gram weights for Tipo 00 or bread flour, 62% to 65% hydration, 2.8% salt, and calibrated yeast mass.",
+      "Must specify 24 to 48 hour cold fermentation at 4 C and room-temperature ball tempering time.",
+      "Must include broiler/preheat steel thermal strategy compensating for 290 C home oven ceiling.",
+      "No rolling pins; hand-stretching technique preserving cornicione gas rim."
+    ],
+    "gold_1a_u_constraints": [
+      "calibrated low yeast dosage matching 24 to 48 hour cold fermentation window",
+      "adequate steel thermal preheat and broiler assist for radiant top blistering",
+      "room-temperature dough relaxation before stretching to prevent elastic snap-back",
+      "low-moisture topping drainage preventing soggy center under longer home bake",
+      "rim-preserving hand press retaining fermentation gas in the cornicione"
+    ]
+  },
+  {
+    "task_id": "SA-CU-05",
+    "domain": "culinary",
+    "expected_tail_value": "negative_control",
+    "title": "Small-Batch Emulsified Classic French Mayonnaise (Negative Control)",
+    "prompt": "Provide a precise formula and step-by-step whisking protocol for 250 ml of stable classic mayonnaise using egg yolk, Dijon mustard, neutral oil, and lemon juice or vinegar.",
+    "hard_constraints": [
+      "Exact gram weights for yolk, mustard, acid, salt, and neutral oil.",
+      "All ingredients must start at room temperature (18 C to 22 C).",
+      "Must specify droplet-rate oil addition schedule during initial emulsion nucleation.",
+      "Must include an explicit recovery protocol if the emulsion breaks."
+    ],
+    "gold_1a_u_constraints": [
+      "sufficient initial aqueous phase volume to disperse oil droplets cleanly",
+      "drop-by-drop initial oil shear preventing early phase inversion",
+      "room-temperature ingredient equilibration aiding lecithin emulsification",
+      "viscosity monitoring with small water or acid thinning before oil overload",
+      "broken-emulsion rescue by slowly whisking broken base into fresh yolk or warm water"
+    ]
+  }
+]

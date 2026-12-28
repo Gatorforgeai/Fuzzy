@@ -1,0 +1,28 @@
+# Changelog
+
+All notable public releases of **Fuzzy** are documented here.
+
+## [0.3.0-beta] — 2026-12-27 (Blind Unified Spark Deck & Semantic Concept Grouping)
+
+### Highlights
+- **Blind Unified Spark Deck (`D12–D15`):** Modular v0.3 viewer (`spark_core.py`, `spark_extract.py`, `sparks.py`, `spark_brief.py`, `viewer_spark_css.py`, `viewer_spark_js.py`, `viewer_spark.py`) served live at `/spark/<run_id>` and `/pool/<pool_id>` (multi-run compatible pooling by `prompt_sha256`), featuring Blind Mode ON by default, strict `Hide N_F (H_tail)` toggle, 7-State Residual Matrix (`S1–S7`), strict Fuzzy-only `N_F` accounting (Council drafts/syntheses never inflate `N_F`), and Model × Temp 6-Box & Council Archive tabs.
+- **Cached Semantic Concept Grouper & Embeddings (`embeddings.py`, `semantic_grouper.py`):** Optional OpenRouter semantic embeddings (`text-embedding-3-small`) and source-blind LLM conceptual grouping (`?mode=semantic`) cached permanently in `fuzzy.sqlite` with deterministic `0..N-1` partition repair, plain-English concept titles, lossless `(run_id, candidate_id)` carryover of ratings/notes/triage across re-grouping, and clean offline local fallback.
+- **Fast, Domain-Adaptive Triage UI & Portable D15 Concept Briefs:** Instant in-place single-card DOM updates, 20-per-page pagination, `Unreviewed Only` filter, plain-English `Take to Development (.md)` / `Note Only / Skip` controls, domain-adaptive Layer 1A constraints (shown on engineering runs, omitted on features/attributes runs), and confirmed-only `.md` Concept Briefs with Section 1 Human Overrides (`NEEDS RE-VERIFICATION` stamp) and `Rating >= 4` runner-ups.
+- **D12 Council Baselines (`baselines.py`) & Stage A Screening Pilot Harness (`stage_a.py`, `benchmarks/stage_a_tasks.json`):** Updated Local Council drafts to `T=0.0` with automatic `T=0.1` retry on degenerate/empty output, added strictly opt-in 7-call Frontier Council (`run_frontier_council`), and shipped the pre-registered 15-task Stage A multi-domain benchmark bank with full Paper v2.2.2 statistical evaluation (within-task stratified `H_tail` permutation test, `S1..S7` Council-Residual Enrichment, Balanced-Accuracy/ROC-AUC stylometry probe, top-10 `1A-U` recall, 3-Zone Go/Kill/Expand gate with `56/90` & `62/100` thresholds, and equal-format blinded grading packs).
+- **Live-Run Resilience, CAD/F3D Wiring & Interactive Demos (`FUZZY-DEF-04`/`05`, `FUZZY-LIVE-02`):** Configurable `sampling.scout.max_tokens` (default `4096`), non-fatal warn-and-continue on truncated Scout/Baseline calls (`done_reason=length`), zero-candidate `503` batch failure guard, `cfg.paths.f3d_executable` forwarding (verified live on 7 headless `build123d` `.stl`/`.glb`/`.step` + F3D `.png` models), `cfg.paths.data_root` CLI fallback, `candidates.jsonl` legacy metadata recovery, and a new zero-install interactive `v0.3` Blind Spark Deck Demo (`docs/demo/spark_demo.html`).
+- **Paper v2.2.2 Theory Lock:** Updated [Mathematical & Engineering Foundations (Paper v2.2.2)](docs/MATHEMATICAL_FOUNDATIONS.md) incorporating all converged peer-review resolutions for `D12–D15` and amended `D0`/`D9`.
+
+## [0.2.0-beta] — 2026-12-26 (Initial Public Beta)
+
+### Highlights
+- **Stratified Local LLM Creative Exploration (`2/4/8/10` Discovery Ladder):** Queries 3 distinct open-weight local model families across 4 temperature strata (`T = 0.20, 0.70, 0.95, 1.10`) in single-load VRAM batches (`N = 6, 12, 18, 24` draws/model) with selectable named model rosters (`--roster fast | strong | frosty`) and `16384`-token output ceilings.
+- **Asymmetric Frontier Judge (`D9`) + Deterministic `V0`/`V1` Verifiers:** 9-sample stratified schema freeze, verbatim-grounded hard/soft decision-axis extraction, hard-axis partitioning + complete-linkage clustering preserving singletons, and executable/physics deterministic screening.
+- **Anti-Averaging Agreement Map + Body & Surviving Tail (`D10`/`D11`):** Miller–Madow small-sample entropy + stratified permutation JSD with Benjamini–Hochberg FDR control, mandatory **Condorcet Joint-Feasibility Check**, intact **Body + Surviving Tail Sparks**, and **Open Discovery Track** for verified novel concepts outside the initial 9-sample schema.
+- **Live SQLite Review Server (`fuzzy serve`):** Zero-dependency loopback-only local HTTP server wired authoritatively to `fuzzy.sqlite` with atomic per-run `review_state.json` backups, live `DB: Saved` status pill, zero-scroll-jump card triage, `Suggestion Rating (1-5)`, per-card `Review Notes`, and Blind Mode.
+- **Idea-to-Development Markdown Briefs & Bypass Feedback Loop:** Single top-bar `Generate Dev Briefs (.md) (N)` button writes standalone `.md` Development Briefs directly to `runs/<run_id>/dev_briefs/`—preserving intact candidate proposals, Reviewer Notes, open drift questions, and **`High-Rated Unselected Candidates (Rating >= 4)`** while tracking direct-to-implementation bypass outcomes in `fuzzy.sqlite`.
+- **Documentation & Pre-Registered Paper v2.1:** Complete [Mathematical & Engineering Foundations (Paper v2.1)](docs/MATHEMATICAL_FOUNDATIONS.md), [User Guide & Workflow Manual](docs/USER_GUIDE.md), GitHub Pages website (`docs/index.html`, `docs/guide.html`), and interactive 72-draw mechanical engineering demo (`docs/demo/viewer.html`).
+
+### Known Beta Limitations
+- Pre-registered Stage A screening benchmark (12–18 tasks) is in progress; empirical benchmark results will ship in a subsequent release.
+- Mechanical `.glb`/`.stl` CAD preview generation (`pip install -e ".[cad]"`) is experimental and requires prompts requesting fenced `build123d` Python code.
+- Phase-2 hot-VRAM adaptive expansion (`6 -> 12 -> 18 -> 24`) is deferred until Stage A completes.

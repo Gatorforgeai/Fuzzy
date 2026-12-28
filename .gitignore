@@ -1,0 +1,31 @@
+# Runtime outputs and data
+fuzzy_data/
+data/
+runs/
+*.log
+*.db
+*.sqlite
+*.sqlite3
+*.jsonl
+*.glb
+*.stl
+*.step
+*.stp
+/viewer.html
+!docs/demo/viewer.html
+!docs/demo/spark_demo.html
+
+# Local private configs and secrets
+config.local.yaml
+local_tasks/
+*.env
+*_keys.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+dist/
+build/

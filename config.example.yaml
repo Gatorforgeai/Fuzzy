@@ -1,0 +1,110 @@
+# Fuzzy Public Example Configuration (Paper v2.2.2 — D0 through D15)
+# Copy to config.local.yaml (gitignored) for your local GPU endpoint and API keys.
+
+endpoint:
+  base_url: "http://127.0.0.1:11434/v1"   # Standard Ollama / vLLM / llama.cpp OpenAI-compatible server
+  api_mode: "openai"                       # options: openai | queue | auto
+  arbiter_lanes_url: ""                    # Optional external queue/arbiter health URL
+  queue_status_url: ""                     # Optional external queue status URL
+  auth_token_env: "FUZZY_LOCAL_API_KEY"    # Optional for localhost Ollama; leave unset if unauthenticated
+  key_env_file: ""
+  parallel_slots: 4                        # Match your server's OLLAMA_NUM_PARALLEL (2-6 on a 24 GB GPU)
+  request_timeout_sec: 300
+
+# Single fixed frontier orchestrator/judge outside the local generator pool (Ratified D9).
+# Set FUZZY_FRONTIER_API_KEY in your environment, OR set enabled: false for 100% air-gapped local runs.
+frontier_judge:
+  enabled: true
+  base_url: "https://openrouter.ai/api/v1"
+  model_id: "anthropic/claude-sonnet-4"
+  family: "frontier-judge"
+  auth_token_env: "FUZZY_FRONTIER_API_KEY"
+  key_env_file: ""
+  request_timeout_sec: 120
+
+# Three distinct open-weight local model families (zero marginal API cost)
+# Optional per-model fields supported for queue/local backends:
+#   queue_endpoint: "/api/chat" | "/v1/chat/completions"
+#   num_ctx: 32768 | 49152     # Ollama context window (auto-defaults to 49152 for -48k models, else 32768)
+#   max_tokens: 24576          # Optional per-model output token ceiling override
+#   think: false | true | null # Set null to omit the Ollama "think" parameter on models that reject it
+#   system_prefix: "..."       # Optional prefix prepended to the system prompt (e.g., reasoning controls)
+models:
+  - id: "qwen2.5:14b"
+    family: "qwen"
+  - id: "gemma3:12b"
+    family: "gemma"
+  - id: "llama3.1:8b"
+    family: "llama"
+
+# Optional named local model rosters selectable via `--roster fast | strong | frosty`
+model_rosters:
+  fast:
+    - id: "qwen2.5:14b"
+      family: "qwen"
+    - id: "gemma3:12b"
+      family: "gemma"
+    - id: "llama3.1:8b"
+      family: "llama"
+  strong:
+    - id: "qwen2.5:32b"
+      family: "qwen"
+    - id: "gemma3:27b"
+      family: "gemma"
+    - id: "mistral-small:24b"
+      family: "mistral"
+  frosty:
+    - id: "qwen2.5:32b"
+      family: "qwen"
+    - id: "gemma3:27b"
+      family: "gemma"
+    - id: "mistral-small:24b"
+      family: "mistral"
+
+sampling:
+  default_n_per_model: 24
+  nested_eval_sizes: [6, 12, 18, 24]
+  concept_max_tokens: 16384
+  expansion_max_tokens: 16384
+  policy: "ladder"               # options: ladder | uniform | perspectives
+  allocation: "discovery"        # discovery (2/4/8/10 active D8) | balanced (4/8/8/4 lower-temp fallback)
+  strict_seed_check: true        # abort if T >= 0.95 returns >= 3 byte-identical outputs for distinct seeds
+  ladder:
+    low:
+      temperature: 0.20
+      min_p: null
+    mid:
+      temperature: 0.70
+      min_p: null
+    high:
+      temperature: 0.95
+      min_p: 0.05
+    tail:
+      temperature: 1.10
+      min_p: null
+  uniform:
+    temperature: 1.00
+    min_p: 0.02
+    anchor_low_t_count: 1
+  scout:
+    enabled: true
+    n_per_model: 2
+    max_tokens: 4096
+    temperature: 0.70
+
+synthesis:
+  max_expanded_finalists: 6
+  preserve_singletons: true
+  allow_automatic_merging: false
+  merit_sensitivity_delta: 0.10
+  drift:
+    include_strata: ["mid", "high"]
+    min_stated_per_model: 4
+    n_permutations: 999
+    fdr_q: 0.10
+    high_within_threshold: 0.50
+    reporting_asymmetry_threshold: 0.30
+
+paths:
+  data_root: "./fuzzy_data"
+  f3d_executable: "f3d"

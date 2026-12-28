@@ -1,0 +1,70 @@
+name: Fuzzy CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install package and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Compile check (zero SyntaxWarning)
+        run: |
+          python -W error::SyntaxWarning -m py_compile fuzzy/*.py
+
+      - name: Run deterministic probe suite (normal & optimized -O)
+        run: |
+          for probe in tests/_probe_*.py; do
+            echo "=== Running $probe ==="
+            python "$probe"
+            python -O "$probe"
+          done
+
+      - name: CLI offline dry-run smoke test
+        run: |
+          fuzzy --help
+          fuzzy lint examples/telescope_focuser_bracket.md --config config.example.yaml
+          RUN_ID=$(fuzzy run examples/telescope_focuser_bracket.md --profile mechanical --n 6 --dry-run --config config.example.yaml --data-root /tmp/fuzzy_ci_data | head -n 1)
+          fuzzy report "$RUN_ID" --config config.example.yaml --data-root /tmp/fuzzy_ci_data
+          fuzzy develop "$RUN_ID" DRY-001 --out /tmp/fuzzy_ci_brief.md --config config.example.yaml --data-root /tmp/fuzzy_ci_data
+          test -s /tmp/fuzzy_ci_brief.md
+
+      - name: Verify public hygiene (no private paths or tokens)
+        run: |
+          python -c "
+          from pathlib import Path
+          import sys
+          banned = ['D:\\\\', 'D:/', '_AI_OBS', '_AI_Pro', 'GatorForge', 'GatorRepos', 'NICMACHINE', '18950', '18951', 'Riverstone', 'forge_run']
+          failures = []
+          for p in sorted(Path('.').rglob('*')):
+              if not p.is_file() or '.git' in p.parts:
+                  continue
+              if p.name == 'ci.yml':
+                  continue
+              txt = p.read_text(encoding='utf-8', errors='ignore')
+              hits = [b for b in banned if b in txt]
+              if hits:
+                  failures.append(f'{p}: {hits}')
+          if failures:
+              print('HYGIENE FAIL:', failures)
+              sys.exit(1)
+          print('HYGIENE PASS')
+          "

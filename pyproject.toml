@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fuzzy-design"
+version = "0.3.0b1"
+description = "Affordable conceptual design exploration via temperature-stratified local LLMs and asymmetric frontier judgment."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+keywords = ["llm", "local-llm", "ollama", "design-review", "multi-model", "sampling", "anti-averaging"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "httpx>=0.27",
+    "pydantic>=2.6",
+    "PyYAML>=6.0",
+]
+
+[project.urls]
+Homepage = "https://gatorforgeai.github.io/Fuzzy/"
+Repository = "https://github.com/Gatorforgeai/Fuzzy"
+Documentation = "https://gatorforgeai.github.io/Fuzzy/guide.html"
+Issues = "https://github.com/Gatorforgeai/Fuzzy/issues"
+
+[project.optional-dependencies]
+cad = [
+    "build123d>=0.7",
+    "trimesh>=4.0",
+]
+dev = [
+    "pytest>=8.0",
+    "numpy>=1.26",
+]
+
+[project.scripts]
+fuzzy = "fuzzy.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["fuzzy*"]
+exclude = ["fuzzy.reviews*", "tests*", "intents*", "local_tasks*"]
